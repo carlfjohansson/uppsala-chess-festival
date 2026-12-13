@@ -4,10 +4,29 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 const PRICES = {
   'Weekend 1': 400, 'Weekend 2': 400,
   'Snabbschack': 200, 'Chess960': 200, 'Blixt': 200, 'Amatör': 200,
-  'Ungdom': 100
+  'Ungdom': 100,
+  'Feb Weekend 2027': 400, 'Apr Weekend 2027': 400, 'Maj Weekend 2027': 400
 };
 
+const WEEKEND_KEYS = ['Feb Weekend 2027', 'Apr Weekend 2027', 'Maj Weekend 2027'];
+
+const DATES_EN = {
+  'Feb Weekend 2027': '19–21 February 2027',
+  'Apr Weekend 2027': '9–11 April 2027',
+  'Maj Weekend 2027': '21–23 May 2027'
+};
+
+const NAMES = {
+  'Feb Weekend 2027': { sv: 'Uppsala Februari Weekend 2027', en: 'Uppsala February Weekend 2027' },
+  'Apr Weekend 2027': { sv: 'Uppsala April Weekend 2027',    en: 'Uppsala April Weekend 2027' },
+  'Maj Weekend 2027': { sv: 'Uppsala Maj Weekend 2027',      en: 'Uppsala May Weekend 2027' }
+};
+const displayName = (t, isEn) => (NAMES[t] ? (isEn ? NAMES[t].en : NAMES[t].sv) : t);
+
 const DATES = {
+  'Feb Weekend 2027': '19–21 februari 2027',
+  'Apr Weekend 2027': '9–11 april 2027',
+  'Maj Weekend 2027': '21–23 maj 2027',
   'Weekend 1':   '7–9 augusti 2026',
   'Weekend 2':   '14–16 augusti 2026',
   'Snabbschack': '10 augusti 2026, kl. 17.00',
@@ -58,17 +77,20 @@ module.exports = async (req, res) => {
     const tournaments = tourString ? tourString.split(', ') : [];
     const total = tournaments.reduce((s, t) => s + (PRICES[t] || 0), 0);
     const isEn = lang === 'en';
+    const isWeekend = tournaments.some(t => WEEKEND_KEYS.includes(t));
+    const eventName = isWeekend ? 'Uppsala Weekend 2027' : 'Uppsala Schackfestival 2026';
+    const eventNameEn = isWeekend ? 'Uppsala Weekend 2027' : 'Uppsala Chess Festival 2026';
 
     // ── Mejl till arrangören ──────────────────────────────────────
     const organizerHtml = `
       <div style="font-family:sans-serif;max-width:560px;color:#222;">
-        <h2 style="color:#0d3a6e;">✅ Ny kortbetalning bekräftad – Uppsala Schackfestival 2026</h2>
+        <h2 style="color:#0d3a6e;">✅ Ny kortbetalning bekräftad – ${eventName}</h2>
         <table style="border-collapse:collapse;width:100%;">
           <tr><td style="padding:8px 12px;color:#666;border-bottom:1px solid #eee;">Namn</td><td style="padding:8px 12px;font-weight:bold;border-bottom:1px solid #eee;">${name || '—'}</td></tr>
           <tr><td style="padding:8px 12px;color:#666;border-bottom:1px solid #eee;">E-post</td><td style="padding:8px 12px;border-bottom:1px solid #eee;">${email || session.customer_email || '—'}</td></tr>
           <tr><td style="padding:8px 12px;color:#666;border-bottom:1px solid #eee;">Klubb</td><td style="padding:8px 12px;border-bottom:1px solid #eee;">${club || '—'}</td></tr>
           <tr><td style="padding:8px 12px;color:#666;border-bottom:1px solid #eee;">FIDE-ID</td><td style="padding:8px 12px;border-bottom:1px solid #eee;">${rating || '—'}</td></tr>
-          <tr><td style="padding:8px 12px;color:#666;border-bottom:1px solid #eee;">Turneringar</td><td style="padding:8px 12px;border-bottom:1px solid #eee;">${tourString || '—'}</td></tr>
+          <tr><td style="padding:8px 12px;color:#666;border-bottom:1px solid #eee;">Turneringar</td><td style="padding:8px 12px;border-bottom:1px solid #eee;">${tournaments.map(t => displayName(t, false)).join(', ') || '—'}</td></tr>
           <tr><td style="padding:8px 12px;color:#666;border-bottom:1px solid #eee;">Totalt</td><td style="padding:8px 12px;font-weight:bold;border-bottom:1px solid #eee;">${total} kr</td></tr>
           <tr><td style="padding:8px 12px;color:#666;border-bottom:1px solid #eee;">Betalningssätt</td><td style="padding:8px 12px;border-bottom:1px solid #eee;">Kort (Stripe) ✅ bekräftad</td></tr>
           ${message ? `<tr><td style="padding:8px 12px;color:#666;">Övrigt</td><td style="padding:8px 12px;">${message}</td></tr>` : ''}
@@ -79,8 +101,8 @@ module.exports = async (req, res) => {
     // ── Bekräftelsemejl till spelaren ─────────────────────────────
     const tournamentRows = tournaments.map(t => `
       <tr>
-        <td style="padding:10px 12px;border-bottom:1px solid #2a3a52;color:#c9bfa8;">${t}</td>
-        <td style="padding:10px 12px;border-bottom:1px solid #2a3a52;color:#c9bfa8;">${DATES[t] || ''}</td>
+        <td style="padding:10px 12px;border-bottom:1px solid #2a3a52;color:#c9bfa8;">${displayName(t, isEn)}</td>
+        <td style="padding:10px 12px;border-bottom:1px solid #2a3a52;color:#c9bfa8;">${(isEn && DATES_EN[t]) || DATES[t] || ''}</td>
         <td style="padding:10px 12px;border-bottom:1px solid #2a3a52;color:#f5cb6b;text-align:right;">${PRICES[t] || 0} kr</td>
       </tr>`).join('');
 
@@ -88,8 +110,8 @@ module.exports = async (req, res) => {
       <div style="font-family:sans-serif;background:#0f1722;color:#f5ecd9;padding:40px 0;">
         <div style="max-width:560px;margin:0 auto;background:#1d2a3d;border-radius:16px;overflow:hidden;">
           <div style="background:linear-gradient(135deg,#f5cb6b,#e08a3c);padding:28px 32px;">
-            <div style="font-size:1.8rem;font-weight:bold;color:#0f1722;">Uppsala Schackfestival</div>
-            <div style="color:#0f1722;opacity:0.8;margin-top:6px;">7–16 augusti 2026</div>
+            <div style="font-size:1.8rem;font-weight:bold;color:#0f1722;">${isWeekend ? 'Uppsala Weekend' : 'Uppsala Schackfestival'}</div>
+            <div style="color:#0f1722;opacity:0.8;margin-top:6px;">${isWeekend ? '' : '7–16 augusti 2026'}</div>
           </div>
           <div style="padding:32px;">
             <h2 style="color:#f5cb6b;margin:0 0 8px;">${isEn ? 'Registration confirmed!' : 'Anmälan bekräftad!'}</h2>
@@ -127,11 +149,11 @@ module.exports = async (req, res) => {
     const playerEmail = email || session.customer_email;
     await Promise.all([
       sendEmail(process.env.RESEND_API_KEY, 'info@uppsalachessfestival.se',
-        `✅ Ny anmälan (kort): ${name} — ${tourString}`,
+        `✅ Ny anmälan (kort): ${name} — ${tournaments.map(t => displayName(t, false)).join(', ')}`,
         organizerHtml),
       playerEmail
         ? sendEmail(process.env.RESEND_API_KEY, playerEmail,
-            isEn ? 'Registration confirmed — Uppsala Chess Festival 2026' : 'Anmälningsbekräftelse – Uppsala Schackfestival 2026',
+            isEn ? `Registration confirmed — ${eventNameEn}` : `Anmälningsbekräftelse – ${eventName}`,
             playerHtml)
         : Promise.resolve()
     ]);

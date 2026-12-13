@@ -2,7 +2,7 @@ const PRICES = {
   'Weekend 1': 400, 'Weekend 2': 400, 'Snabbschack': 200,
   'Chess960': 200, 'Blixt': 200, 'Amatör': 200,
   'Ungdom': 100,
-  'Sep Weekend 2026': 400, 'Okt Weekend 2026': 400, 'Dec Weekend 2026': 400,
+  'Feb Weekend 2027': 400, 'Apr Weekend 2027': 400, 'Maj Weekend 2027': 400,
 };
 
 const DATES = {
@@ -12,8 +12,25 @@ const DATES = {
   'Chess960': '11 augusti 2026, kl. 17.00',
   'Blixt': '12 augusti 2026, kl. 17.00',
   'Amatör': '13 augusti 2026, kl. 17.00',
-  'Ungdom': '16 augusti 2026, kl. 11.00'
+  'Ungdom': '16 augusti 2026, kl. 11.00',
+  'Feb Weekend 2027': '19–21 februari 2027',
+  'Apr Weekend 2027': '9–11 april 2027',
+  'Maj Weekend 2027': '21–23 maj 2027'
 };
+
+const DATES_EN = {
+  'Feb Weekend 2027': '19–21 February 2027',
+  'Apr Weekend 2027': '9–11 April 2027',
+  'Maj Weekend 2027': '21–23 May 2027'
+};
+
+// Visningsnamn i mejl (annars visas intern nyckel)
+const NAMES = {
+  'Feb Weekend 2027': { sv: 'Uppsala Februari Weekend 2027', en: 'Uppsala February Weekend 2027' },
+  'Apr Weekend 2027': { sv: 'Uppsala April Weekend 2027',    en: 'Uppsala April Weekend 2027' },
+  'Maj Weekend 2027': { sv: 'Uppsala Maj Weekend 2027',      en: 'Uppsala May Weekend 2027' }
+};
+const displayName = (t, isEn) => (NAMES[t] ? (isEn ? NAMES[t].en : NAMES[t].sv) : t);
 
 async function sendEmail(apiKey, to, subject, html) {
   const resp = await fetch('https://api.resend.com/emails', {
@@ -45,14 +62,15 @@ module.exports = async (req, res) => {
 
     if (!name || !email) return res.status(400).json({ error: 'Name and email are required.' });
     if (!Array.isArray(tournaments) || tournaments.length === 0) return res.status(400).json({ error: 'Select at least one tournament.' });
+    if (!tournaments.every(t => PRICES[t])) return res.status(400).json({ error: 'Invalid tournament selected.' });
 
     const total = tournaments.reduce((s, t) => s + (PRICES[t] || 0), 0);
     const payLabel = paymentMethod === 'swish' ? 'Swish: 123 138 89 09' : 'Plusgiro: 16 13 539-4';
     const isEn = lang === 'en';
-    const WEEKEND_KEYS = ['Sep Weekend 2026', 'Okt Weekend 2026', 'Dec Weekend 2026'];
+    const WEEKEND_KEYS = ['Feb Weekend 2027', 'Apr Weekend 2027', 'Maj Weekend 2027'];
     const isWeekend = tournaments.some(t => WEEKEND_KEYS.includes(t));
-    const eventName = isWeekend ? 'Uppsala Weekend 2026' : 'Uppsala Schackfestival 2026';
-    const eventNameEn = isWeekend ? 'Uppsala Weekend 2026' : 'Uppsala Chess Festival 2026';
+    const eventName = isWeekend ? 'Uppsala Weekend 2027' : 'Uppsala Schackfestival 2026';
+    const eventNameEn = isWeekend ? 'Uppsala Weekend 2027' : 'Uppsala Chess Festival 2026';
 
     if (process.env.RESEND_API_KEY) {
 
@@ -65,7 +83,7 @@ module.exports = async (req, res) => {
             <tr><td style="padding:8px 12px;color:#666;border-bottom:1px solid #eee;">E-post</td><td style="padding:8px 12px;border-bottom:1px solid #eee;">${email}</td></tr>
             <tr><td style="padding:8px 12px;color:#666;border-bottom:1px solid #eee;">Klubb</td><td style="padding:8px 12px;border-bottom:1px solid #eee;">${club || '—'}</td></tr>
             <tr><td style="padding:8px 12px;color:#666;border-bottom:1px solid #eee;">FIDE-ID</td><td style="padding:8px 12px;border-bottom:1px solid #eee;">${rating || '—'}</td></tr>
-            <tr><td style="padding:8px 12px;color:#666;border-bottom:1px solid #eee;">Turneringar</td><td style="padding:8px 12px;border-bottom:1px solid #eee;">${tournaments.join(', ')}</td></tr>
+            <tr><td style="padding:8px 12px;color:#666;border-bottom:1px solid #eee;">Turneringar</td><td style="padding:8px 12px;border-bottom:1px solid #eee;">${tournaments.map(t => displayName(t, false)).join(', ')}</td></tr>
             <tr><td style="padding:8px 12px;color:#666;border-bottom:1px solid #eee;">Totalt</td><td style="padding:8px 12px;font-weight:bold;border-bottom:1px solid #eee;">${total} kr</td></tr>
             <tr><td style="padding:8px 12px;color:#666;border-bottom:1px solid #eee;">Betalningssätt</td><td style="padding:8px 12px;border-bottom:1px solid #eee;">${payLabel}</td></tr>
             ${message ? `<tr><td style="padding:8px 12px;color:#666;">Övrigt</td><td style="padding:8px 12px;">${message}</td></tr>` : ''}
@@ -76,8 +94,8 @@ module.exports = async (req, res) => {
       // ── Bekräftelsemejl till spelaren ─────────────────────────────
       const tournamentRows = tournaments.map(t => `
         <tr>
-          <td style="padding:10px 12px;border-bottom:1px solid #2a3a52;color:#c9bfa8;">${t}</td>
-          <td style="padding:10px 12px;border-bottom:1px solid #2a3a52;color:#c9bfa8;">${DATES[t] || ''}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #2a3a52;color:#c9bfa8;">${displayName(t, isEn)}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #2a3a52;color:#c9bfa8;">${(isEn && DATES_EN[t]) || DATES[t] || ''}</td>
           <td style="padding:10px 12px;border-bottom:1px solid #2a3a52;color:#f5cb6b;text-align:right;">${PRICES[t] || 0} kr</td>
         </tr>`).join('');
 
@@ -137,7 +155,7 @@ module.exports = async (req, res) => {
 
       await Promise.all([
         sendEmail(process.env.RESEND_API_KEY, 'info@uppsalachessfestival.se',
-          `Ny anmälan (${paymentMethod}): ${name} — ${tournaments.join(', ')}`,
+          `Ny anmälan (${paymentMethod}): ${name} — ${tournaments.map(t => displayName(t, false)).join(', ')}`,
           organizerHtml),
         sendEmail(process.env.RESEND_API_KEY, email,
           isEn ? `Registration confirmed — ${eventNameEn}` : `Anmälningsbekräftelse – ${eventName}`,

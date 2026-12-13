@@ -64,12 +64,14 @@ Denna fil dokumenterar hemsidans struktur, vad som gjorts och hur man underhåll
 
 *Obs: 2006-2008 (18500) och 2009-2011 (18501) skapades men fick inga deltagare.*
 
-### Uppsala Weekend 2026 – Anmälnings-ID (ShowTournamentServlet)
-| Turnering | SSF-ID |
-|---|---|
-| September Weekend | 19041 |
-| November Weekend | 19042 |
-| December Weekend | 19043 |
+### Uppsala Weekend 2027 – Anmälnings-ID (ShowTournamentServlet)
+| Turnering | Datum | SSF-ID |
+|---|---|---|
+| Februari Weekend | 19–21 februari 2027 | 19855 |
+| April Weekend | 9–11 april 2027 | 19856 |
+| Maj Weekend | 21–23 maj 2027 | 19857 |
+
+Höstens Weekend 2026 (September, November, December) ligger i arkivet (`results/archive.json`).
 
 ---
 
@@ -135,7 +137,9 @@ Alla SSF-länkar öppnar i `target="_blank"` → UCF-sidan förblir öppen i bak
 Separata höstturneringar med eget anmälningssystem. Samma tekniska stack som UCF. Viktiga detaljer:
 - Nav-länk till "Live" är dold tills tävlingsstart (JavaScript-timer)
 - Anmälda spelare visas via modal som hämtar data från `/api/startlist`
-- Turneringsnamnen i koden är: `'Sep Weekend 2026'`, `'Okt Weekend 2026'`, `'Dec Weekend 2026'`
+- Turneringsnamnen i koden är: `'Feb Weekend 2027'`, `'Apr Weekend 2027'`, `'Maj Weekend 2027'`
+- Nya turneringsnamn måste läggas till på fyra ställen: `weekend.html` (kort, kryssrutor, cart-kartor), `register.js`, `confirm.js` och `checkout.js`
+- Avslutade turneringar flyttas till `results/archive.json` och tas bort från kort, kryssrutor och API-filerna
 
 ---
 

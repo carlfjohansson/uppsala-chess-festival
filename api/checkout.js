@@ -10,10 +10,10 @@ const TOURNAMENTS = {
   'Blixt':            { name: 'Blixt — 12 augusti',                               amount: 20000 },
   'Amatör':           { name: 'Amatör — 13 augusti',                              amount: 20000 },
   'Ungdom':           { name: 'Ungdom — 16 augusti',                              amount: 10000 },
-  // Uppsala Weekend Schack 2026
-  'Sep Weekend 2026': { name: 'Uppsala September Weekend 2026 — 11–13 september', amount: 40000 },
-  'Okt Weekend 2026': { name: 'Uppsala November Weekend 2026 — 6–8 november',     amount: 40000 },
-  'Dec Weekend 2026': { name: 'Uppsala December Weekend 2026 — 11–13 december',   amount: 40000 },
+  // Uppsala Weekend 2027
+  'Feb Weekend 2027': { name: 'Uppsala Februari Weekend 2027 — 19–21 februari', amount: 40000 },
+  'Apr Weekend 2027': { name: 'Uppsala April Weekend 2027 — 9–11 april',        amount: 40000 },
+  'Maj Weekend 2027': { name: 'Uppsala Maj Weekend 2027 — 21–23 maj',           amount: 40000 },
 };
 
 module.exports = async (req, res) => {
