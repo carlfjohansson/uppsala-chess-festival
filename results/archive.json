@@ -1,6 +1,17 @@
 [
   {
     "year": 2026,
+    "event_sv": "Uppsala Weekend December",
+    "event_en": "Uppsala Weekend December",
+    "date_sv": "11–13 dec 2026",
+    "date_en": "11–13 Dec 2026",
+    "groups": [
+      {"id": 19873, "label_sv": "Grupp 1", "label_en": "Group 1"},
+      {"id": 19874, "label_sv": "Grupp 2", "label_en": "Group 2"}
+    ]
+  },
+  {
+    "year": 2026,
     "event_sv": "Uppsala Schackfestival Weekend 1",
     "event_en": "Uppsala Chess Festival Weekend 1",
     "date_sv": "7–9 aug 2026",
