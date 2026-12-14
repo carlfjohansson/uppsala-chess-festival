@@ -5,6 +5,13 @@ const PRICES = {
   'Feb Weekend 2027': 400, 'Apr Weekend 2027': 400, 'Maj Weekend 2027': 400,
 };
 
+const DEADLINES = {
+  'Feb Weekend 2027': '2027-02-19T16:00:00+01:00',
+  'Apr Weekend 2027': '2027-04-09T16:00:00+02:00',
+  'Maj Weekend 2027': '2027-05-21T16:00:00+02:00'
+};
+const isClosed = t => DEADLINES[t] && Date.now() >= new Date(DEADLINES[t]).getTime();
+
 const DATES = {
   'Weekend 1': '7–9 augusti 2026',
   'Weekend 2': '14–16 augusti 2026',
@@ -63,6 +70,7 @@ module.exports = async (req, res) => {
     if (!name || !email) return res.status(400).json({ error: 'Name and email are required.' });
     if (!Array.isArray(tournaments) || tournaments.length === 0) return res.status(400).json({ error: 'Select at least one tournament.' });
     if (!tournaments.every(t => PRICES[t])) return res.status(400).json({ error: 'Invalid tournament selected.' });
+    if (tournaments.some(isClosed)) return res.status(400).json({ error: 'Registration closed for the selected tournament.' });
 
     const total = tournaments.reduce((s, t) => s + (PRICES[t] || 0), 0);
     const payLabel = paymentMethod === 'swish' ? 'Swish: 123 138 89 09' : 'Plusgiro: 16 13 539-4';

@@ -47,7 +47,10 @@
     nav.top ul.open { display: flex; flex-direction: column; gap: 0; position: absolute; top: 56px; left: 0; right: 0; background: var(--navy); padding: 8px 0; z-index: 999; }
     nav.top ul.open li a { display: block; padding: 12px 24px; color: #c9bfa8; }
     nav.top ul.open li a:hover { color: #f5cb6b; }
-    .nav-hamburger { display: flex !important; }
+    .nav-hamburger { display: flex !important; flex-direction: column; flex-shrink: 0; }
+    .lang-toggle { flex-shrink: 0; }
+    nav.top .inner { padding: 12px 16px; gap: 10px; }
+    nav.top .brand { font-size: 0.95rem; gap: 8px; min-width: 0; }
   }
 
   /* HERO */
@@ -120,6 +123,10 @@
   .arc-groups { display: flex; flex-wrap: wrap; gap: 8px; }
   .arc-btn { padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: 8px; font-size: 0.82rem; font-weight: 600; color: var(--navy); background: var(--panel); cursor: pointer; font-family: var(--sans); transition: all .15s; }
   .arc-btn:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+  /* CLOSED REGISTRATION */
+  .btn-register:disabled { opacity: 0.5; cursor: not-allowed; transform: none; background: var(--navy); }
+  .t-check-item.closed { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
 
   /* FOOTER */
   .site-footer { background: var(--navy); color: #c9bfa8; padding: 36px 24px; margin-top: 0; }
@@ -428,6 +435,11 @@
           </label>
         </div>
 
+        <p id="all-closed" style="display:none;margin:-8px 0 20px;font-size:0.88rem;color:#c03020;font-weight:600;">
+          <span data-sv>Anmälan är stängd för tillfället. Nästa tävling öppnar för anmälan inom kort.</span>
+          <span data-en>Registration is currently closed.</span>
+        </p>
+
         <h3 data-sv>Dina uppgifter</h3><h3 data-en>Your details</h3>
         <div class="form-field">
           <label for="f-name"><span data-sv>Namn</span><span data-en>Name</span> *</label>
@@ -652,8 +664,42 @@
 
   function getSelected() {
     return Object.keys(CHK_MAP)
-      .filter(k => document.getElementById(CHK_MAP[k]) && document.getElementById(CHK_MAP[k]).checked);
+      .filter(k => !isClosed(k) && document.getElementById(CHK_MAP[k]) && document.getElementById(CHK_MAP[k]).checked);
   }
+
+  // ─── Registration deadlines (closes when round 1 starts) ─────
+  const DEADLINES = {
+    'Feb Weekend 2027': '2027-02-19T16:00:00+01:00',
+    'Apr Weekend 2027': '2027-04-09T16:00:00+02:00',
+    'Maj Weekend 2027': '2027-05-21T16:00:00+02:00'
+  };
+  function isClosed(k) { return DEADLINES[k] && Date.now() >= new Date(DEADLINES[k]).getTime(); }
+
+  function applyDeadlines() {
+    let open = 0;
+    Object.keys(CHK_MAP).forEach(k => {
+      const id = CHK_MAP[k].replace('cb-', '');
+      if (!isClosed(k)) { open++; return; }
+      const cb = document.getElementById('cb-' + id);
+      if (cb) { cb.checked = false; cb.disabled = true; }
+      const item = document.getElementById('chk-' + id);
+      if (item) {
+        item.classList.add('closed');
+        const sv = item.querySelector('.t-check-sub[data-sv]');
+        const en = item.querySelector('.t-check-sub[data-en]');
+        if (sv) sv.textContent = 'Anmälan stängd';
+        if (en) en.textContent = 'Registration closed';
+      }
+      document.querySelectorAll('#card-' + id + ' .btn-register').forEach(b => {
+        b.disabled = true;
+        b.textContent = b.hasAttribute('data-en') ? 'Registration closed' : 'Anmälan stängd';
+      });
+    });
+    const note = document.getElementById('all-closed');
+    if (note) note.style.display = open === 0 ? 'block' : 'none';
+    updateCart();
+  }
+  document.addEventListener('DOMContentLoaded', () => { applyDeadlines(); setInterval(applyDeadlines, 60000); });
 
   function toggleCart(key, itemId) {
     // The click on the label fires before the checkbox changes, so let the

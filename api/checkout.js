@@ -16,6 +16,13 @@ const TOURNAMENTS = {
   'Maj Weekend 2027': { name: 'Uppsala Maj Weekend 2027 — 21–23 maj',           amount: 40000 },
 };
 
+const DEADLINES = {
+  'Feb Weekend 2027': '2027-02-19T16:00:00+01:00',
+  'Apr Weekend 2027': '2027-04-09T16:00:00+02:00',
+  'Maj Weekend 2027': '2027-05-21T16:00:00+02:00'
+};
+const isClosed = t => DEADLINES[t] && Date.now() >= new Date(DEADLINES[t]).getTime();
+
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -30,6 +37,8 @@ module.exports = async (req, res) => {
 
     if (!name || !email) return res.status(400).json({ error: 'Name and email are required.' });
     if (!Array.isArray(tournaments) || tournaments.length === 0) return res.status(400).json({ error: 'Select at least one tournament.' });
+
+    if (tournaments.some(isClosed)) return res.status(400).json({ error: 'Registration closed for the selected tournament.' });
 
     const lineItems = tournaments.filter(t => TOURNAMENTS[t]).map(t => ({
       price_data: { currency: 'sek', product_data: { name: TOURNAMENTS[t].name }, unit_amount: TOURNAMENTS[t].amount },
